@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VortexAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#05080F;
+  --card:#0D1220;
+  --card2:#111827;
+  --violet:#7C3AFF;
+  --violet2:#5B1FD4;
+  --cyan:#00D4FF;
+  --ice:#F0F4FF;
+  --slate:#8892AA;
+  --border:rgba(124,58,255,0.2);
+  --border2:rgba(240,244,255,0.07);
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ice);font-family:'Inter',sans-serif;display:flex;flex-direction:column}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* NAV */
+nav{flex-shrink:0;display:flex;align-items:center;padding:0 1.25rem;height:52px;
+  background:rgba(5,8,15,0.95);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border2);gap:10px}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;letter-spacing:-.3px;
+  display:flex;align-items:center;gap:9px}
+.logo svg{width:26px;height:26px;flex-shrink:0}
+.nav-space{flex:1}
+.nav-btn{height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--border2);
+  background:transparent;color:var(--slate);font-size:12px;font-family:'Inter',sans-serif;
+  cursor:pointer;transition:.15s;display:flex;align-items:center;gap:5px}
+.nav-btn:hover{border-color:var(--border);color:var(--ice)}
+.nav-btn.danger{color:#ef4444;border-color:rgba(239,68,68,.2)}
+.nav-btn.danger:hover{background:rgba(239,68,68,.08)}
+
+/* SIDEBAR */
+.layout{flex:1;display:flex;overflow:hidden}
+.sidebar{width:240px;flex-shrink:0;border-right:1px solid var(--border2);
+  display:flex;flex-direction:column;background:rgba(13,18,32,.6)}
+.sidebar-head{padding:.75rem 1rem;border-bottom:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:space-between}
+.sidebar-title{font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--slate);font-weight:600}
+.new-btn{height:26px;padding:0 10px;border-radius:6px;background:var(--violet);
+  border:none;color:#fff;font-size:11px;font-family:'Inter',sans-serif;
+  cursor:pointer;transition:.15s;display:flex;align-items:center;gap:4px;font-weight:500}
+.new-btn:hover{background:var(--violet2)}
+.conv-list{flex:1;overflow-y:auto;padding:.5rem}
+.conv-item{padding:9px 10px;border-radius:8px;cursor:pointer;transition:.15s;
+  font-size:13px;color:var(--slate);display:flex;align-items:center;gap:8px;
+  border:1px solid transparent;position:relative;group:hover}
+.conv-item:hover{background:var(--card2);color:var(--ice);border-color:var(--border2)}
+.conv-item.active{background:rgba(124,58,255,.1);border-color:var(--border);color:var(--ice)}
+.conv-item-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.conv-item-date{font-size:10px;color:var(--slate);flex-shrink:0}
+.conv-del{opacity:0;font-size:14px;flex-shrink:0;line-height:1;padding:2px;
+  color:var(--slate);transition:.1s;cursor:pointer;border:none;background:none}
+.conv-item:hover .conv-del{opacity:1}
+.conv-del:hover{color:#ef4444}
+.conv-icon{font-size:13px;flex-shrink:0}
+.sidebar-empty{padding:2rem 1rem;text-align:center;font-size:12px;color:var(--slate);line-height:1.7}
+
+/* CHAT AREA */
+.chat-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.chat-messages{flex:1;overflow-y:auto;padding:1.5rem 1rem}
+.chat-inner{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:1.25rem}
+
+/* WELCOME */
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;text-align:center;padding:2rem}
+.welcome-logo{width:64px;height:64px;margin:0 auto 1.5rem}
+.welcome h2{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;
+  letter-spacing:-.5px;margin-bottom:.5rem}
+.welcome h2 span{color:transparent;background:linear-gradient(135deg,var(--violet),var(--cyan));
+  -webkit-background-clip:text;background-clip:text}
+.welcome p{color:var(--slate);font-size:14px;max-width:380px;line-height:1.7;margin-bottom:2rem}
+.suggestion-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:460px;width:100%}
+.sug-card{padding:12px 14px;border-radius:10px;border:1px solid var(--border2);
+  background:var(--card);cursor:pointer;text-align:left;transition:.15s;font-family:'Inter',sans-serif}
+.sug-card:hover{border-color:var(--border);background:var(--card2)}
+.sug-icon{font-size:16px;margin-bottom:5px}
+.sug-title{font-size:13px;color:var(--ice);font-weight:500;margin-bottom:2px}
+.sug-sub{font-size:11px;color:var(--slate)}
+
+/* MESSAGES */
+.msg-row{display:flex;gap:10px;align-items:flex-start}
+.msg-row.user{flex-direction:row-reverse}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px}
+.av-ai{background:linear-gradient(135deg,var(--violet),var(--cyan));color:#fff}
+.av-user{background:rgba(240,244,255,.08);border:1px solid var(--border2);color:var(--slate)}
+.bubble{max-width:82%;padding:11px 15px;border-radius:14px;font-size:14px;
+  line-height:1.7;word-break:break-word;white-space:pre-wrap}
+.bubble-ai{background:rgba(124,58,255,.09);border:1px solid rgba(124,58,255,.18);
+  border-radius:3px 14px 14px 14px;color:var(--ice)}
+.bubble-user{background:rgba(240,244,255,.06);border:1px solid var(--border2);
+  border-radius:14px 3px 14px 14px;color:var(--ice)}
+.msg-time{font-size:10px;color:var(--slate);margin-top:4px;
+  display:flex;justify-content:flex-end}
+.msg-row.user .msg-time{justify-content:flex-start}
+
+/* TYPING */
+.typing-dots{display:flex;gap:4px;align-items:center;padding:4px 0}
+.td{width:7px;height:7px;border-radius:50%;background:var(--violet);animation:tdot 1.2s infinite}
+.td:nth-child(2){animation-delay:.2s}
+.td:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.25}30%{transform:translateY(-6px);opacity:1}}
+
+/* INPUT AREA */
+.input-area{flex-shrink:0;padding:.75rem 1rem 1rem;border-top:1px solid var(--border2);
+  background:rgba(5,8,15,.8)}
+.input-wrap{max-width:720px;margin:0 auto}
+.input-box{display:flex;gap:8px;align-items:flex-end;background:var(--card);
+  border:1px solid var(--border2);border-radius:14px;padding:10px 10px 10px 16px;
+  transition:.2s}
+.input-box:focus-within{border-color:var(--violet)}
+.chat-textarea{flex:1;background:transparent;border:none;outline:none;resize:none;
+  color:var(--ice);font-size:14px;font-family:'Inter',sans-serif;line-height:1.5;
+  max-height:180px;min-height:22px;padding:0}
+.chat-textarea::placeholder{color:var(--slate)}
+.send-btn{width:36px;height:36px;border-radius:9px;background:var(--violet);border:none;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  cursor:pointer;transition:.15s;align-self:flex-end}
+.send-btn:hover{background:var(--violet2)}
+.send-btn:disabled{opacity:.4;cursor:not-allowed}
+.send-btn svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round}
+.input-hint{font-size:11px;color:var(--slate);margin-top:6px;text-align:center}
+
+/* responsive */
+@media(max-width:600px){
+  .sidebar{display:none}
+  .suggestion-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <svg viewBox="0 0 26 26" fill="none">
+      <circle cx="13" cy="13" r="12" stroke="#7C3AFF" stroke-width="1.3" opacity=".4"/>
+      <path d="M13 2C18.5 4.8 22 8.5 20.2 13C18.4 17.5 13.5 18.8 10 16.5C6.5 14.2 7.8 7.8 13 2Z" stroke="#7C3AFF" stroke-width="1.3" fill="none"/>
+      <path d="M13 2C7.5 4.8 4 8.5 5.8 13C7.6 17.5 12.5 18.8 16 16.5C19.5 14.2 18.2 7.8 13 2Z" stroke="#00D4FF" stroke-width=".9" fill="none" opacity=".6"/>
+      <circle cx="13" cy="13" r="2.5" fill="#7C3AFF"/>
+    </svg>
+    VortexAI
+  </div>
+  <div class="nav-space"></div>
+  <button class="nav-btn" onclick="newChat()">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    New chat
+  </button>
+  <button class="nav-btn danger" onclick="clearAllHistory()">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+    Clear all
+  </button>
+</nav>
+
+<div class="layout">
+
+  <!-- SIDEBAR: conversation history -->
+  <div class="sidebar">
+    <div class="sidebar-head">
+      <span class="sidebar-title">History</span>
+      <button class="new-btn" onclick="newChat()">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New
+      </button>
+    </div>
+    <div class="conv-list" id="conv-list">
+      <div class="sidebar-empty" id="sidebar-empty">No conversations yet.<br>Start chatting!</div>
+    </div>
+  </div>
+
+  <!-- MAIN CHAT -->
+  <div class="chat-area">
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-inner" id="chat-inner">
+        <!-- Welcome screen shown when no active chat -->
+        <div class="welcome" id="welcome-screen">
+          <svg class="welcome-logo" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="30" stroke="#7C3AFF" stroke-width="1.5" opacity=".4"/>
+            <path d="M32 4C44 10 54 20 50 32C46 44 34 47 26 42C18 37 20 18 32 4Z" stroke="#7C3AFF" stroke-width="1.5" fill="none"/>
+            <path d="M32 4C20 10 10 20 14 32C18 44 30 47 38 42C46 37 44 18 32 4Z" stroke="#00D4FF" stroke-width="1" fill="none" opacity=".6"/>
+            <circle cx="32" cy="32" r="6" fill="#7C3AFF" opacity=".9"/>
+            <circle cx="32" cy="32" r="3" fill="#00D4FF"/>
+            <g style="animation:spin 20s linear infinite;transform-origin:32px 32px">
+              <circle cx="32" cy="8" r="2" fill="#7C3AFF" opacity=".5"/>
+              <circle cx="56" cy="32" r="2" fill="#00D4FF" opacity=".4"/>
+              <circle cx="32" cy="56" r="2" fill="#7C3AFF" opacity=".5"/>
+              <circle cx="8" cy="32" r="2" fill="#00D4FF" opacity=".4"/>
+            </g>
+            <style>@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>
+          </svg>
+          <h2>Ask <span>VortexAI</span> anything</h2>
+          <p>Smarter, faster, more honest. Your conversations are saved locally — pick up right where you left off.</p>
+          <div class="suggestion-grid">
+            <button class="sug-card" onclick="suggest('Explain how neural networks learn, step by step')">
+              <div class="sug-icon">🧠</div>
+              <div class="sug-title">How do neural networks learn?</div>
+              <div class="sug-sub">Deep explanation, step by step</div>
+            </button>
+            <button class="sug-card" onclick="suggest('Write a Python script to scrape a website and save results to CSV')">
+              <div class="sug-icon">🐍</div>
+              <div class="sug-title">Python web scraper</div>
+              <div class="sug-sub">Code I can run right now</div>
+            </button>
+            <button class="sug-card" onclick="suggest('What are the most important things happening in AI right now?')">
+              <div class="sug-icon">⚡</div>
+              <div class="sug-title">Latest in AI</div>
+              <div class="sug-sub">What's happening right now</div>
+            </button>
+            <button class="sug-card" onclick="suggest('Help me write a professional email to negotiate a higher salary')">
+              <div class="sug-icon">✉️</div>
+              <div class="sug-title">Salary negotiation email</div>
+              <div class="sug-sub">Professional, confident tone</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT -->
+    <div class="input-area">
+      <div class="input-wrap">
+        <div class="input-box">
+          <textarea class="chat-textarea" id="chat-input" placeholder="Message VortexAI…" rows="1"
+            onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()" aria-label="Send">
+            <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="white" stroke="none"/></svg>
+          </button>
+        </div>
+        <div class="input-hint">Enter to send · Shift+Enter for new line · History saved locally</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  STORAGE — conversations persisted in localStorage
+// ═══════════════════════════════════════════════════════════════
+const STORAGE_KEY = 'vortexai_convs';
+const MAX_CONVS   = 50;
+
+function loadAllConvs() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+
+function saveAllConvs(convs) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(convs.slice(0, MAX_CONVS)));
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════
+let conversations = loadAllConvs();   // [{id, title, messages, createdAt, updatedAt}]
+let activeConvId  = null;
+let isStreaming   = false;
+
+function getActiveConv() {
+  return conversations.find(c => c.id === activeConvId) || null;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  CONVERSATION MANAGEMENT
+// ═══════════════════════════════════════════════════════════════
+function newChat() {
+  activeConvId = null;
+  renderChatArea(null);
+  renderSidebar();
+  document.getElementById('chat-input').focus();
+}
+
+function loadConv(id) {
+  activeConvId = id;
+  const conv = getActiveConv();
+  renderChatArea(conv);
+  renderSidebar();
+}
+
+function deleteConv(id, e) {
+  e.stopPropagation();
+  conversations = conversations.filter(c => c.id !== id);
+  saveAllConvs(conversations);
+  if (activeConvId === id) newChat();
+  else renderSidebar();
+}
+
+function clearAllHistory() {
+  if (!confirm('Delete all conversations? This cannot be undone.')) return;
+  conversations = [];
+  saveAllConvs(conversations);
+  newChat();
+}
+
+function createConv(firstUserMsg) {
+  const id = 'conv_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+  const title = firstUserMsg.slice(0, 48) + (firstUserMsg.length > 48 ? '…' : '');
+  const conv = { id, title, messages: [], createdAt: Date.now(), updatedAt: Date.now() };
+  conversations.unshift(conv);
+  saveAllConvs(conversations);
+  activeConvId = id;
+  return conv;
+}
+
+function saveMessage(role, content) {
+  const conv = getActiveConv();
+  if (!conv) return;
+  conv.messages.push({ role, content, ts: Date.now() });
+  conv.updatedAt = Date.now();
+  saveAllConvs(conversations);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RENDER SIDEBAR
+// ═══════════════════════════════════════════════════════════════
+function renderSidebar() {
+  const list  = document.getElementById('conv-list');
+  const empty = document.getElementById('sidebar-empty');
+
+  if (!conversations.length) {
+    list.innerHTML = '';
+    list.appendChild(empty);
+    empty.style.display = '';
+    return;
+  }
+
+  empty.style.display = 'none';
+  list.innerHTML = conversations.map(c => {
+    const d = new Date(c.updatedAt);
+    const now = new Date();
+    let dateStr;
+    if (d.toDateString() === now.toDateString()) {
+      dateStr = d.toLocaleTimeString('en', {hour:'2-digit', minute:'2-digit', hour12:false});
+    } else {
+      dateStr = d.toLocaleDateString('en', {month:'short', day:'numeric'});
+    }
+    const isActive = c.id === activeConvId;
+    return `<div class="conv-item ${isActive?'active':''}" onclick="loadConv('${c.id}')">
+      <span class="conv-icon">💬</span>
+      <span class="conv-item-text">${escHtml(c.title)}</span>
+      <span class="conv-item-date">${dateStr}</span>
+      <button class="conv-del" onclick="deleteConv('${c.id}',event)" title="Delete">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RENDER CHAT AREA
+// ═══════════════════════════════════════════════════════════════
+function renderChatArea(conv) {
+  const inner = document.getElementById('chat-inner');
+  const welcome = document.getElementById('welcome-screen');
+
+  if (!conv || !conv.messages.length) {
+    inner.innerHTML = '';
+    inner.appendChild(welcome);
+    welcome.style.display = '';
+    scrollBottom();
+    return;
+  }
+
+  welcome.style.display = 'none';
+  inner.innerHTML = '';
+  conv.messages.forEach(m => appendBubble(m.role, m.content, m.ts, false));
+  scrollBottom();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  APPEND A BUBBLE TO DOM
+// ═══════════════════════════════════════════════════════════════
+function appendBubble(role, content, ts, animate) {
+  const inner = document.getElementById('chat-inner');
+  const welcome = document.getElementById('welcome-screen');
+  if (welcome.parentNode === inner) inner.removeChild(welcome);
+
+  const row = document.createElement('div');
+  row.className = 'msg-row' + (role==='user' ? ' user' : '');
+
+  const av = document.createElement('div');
+  av.className = 'av ' + (role==='user' ? 'av-user' : 'av-ai');
+  av.textContent = role==='user' ? 'U' : 'V';
+
+  const wrap = document.createElement('div');
+  wrap.style.flex = '1';
+  wrap.style.display = 'flex';
+  wrap.style.flexDirection = 'column';
+  wrap.style.alignItems = role==='user' ? 'flex-end' : 'flex-start';
+
+  const bub = document.createElement('div');
+  bub.className = 'bubble ' + (role==='user' ? 'bubble-user' : 'bubble-ai');
+  bub.textContent = content;
+
+  const time = document.createElement('div');
+  time.className = 'msg-time';
+  const d = ts ? new Date(ts) : new Date();
+  time.textContent = d.toLocaleTimeString('en', {hour:'2-digit', minute:'2-digit', hour12:false});
+
+  wrap.appendChild(bub);
+  wrap.appendChild(time);
+  row.appendChild(av);
+  row.appendChild(wrap);
+  inner.appendChild(row);
+
+  if (animate) {
+    row.style.opacity = '0';
+    row.style.transform = 'translateY(8px)';
+    row.style.transition = 'opacity .2s, transform .2s';
+    requestAnimationFrame(() => { row.style.opacity='1'; row.style.transform='translateY(0)'; });
+  }
+
+  return bub;
+}
+
+function addTypingIndicator() {
+  const inner = document.getElementById('chat-inner');
+  const row = document.createElement('div');
+  row.className = 'msg-row';
+  row.id = 'typing-row';
+  const av = document.createElement('div');
+  av.className = 'av av-ai';
+  av.textContent = 'V';
+  const bub = document.createElement('div');
+  bub.className = 'bubble bubble-ai';
+  bub.innerHTML = '<div class="typing-dots"><div class="td"></div><div class="td"></div><div class="td"></div></div>';
+  row.appendChild(av);
+  row.appendChild(bub);
+  inner.appendChild(row);
+  scrollBottom();
+  return bub;
+}
+
+function removeTypingIndicator() {
+  const el = document.getElementById('typing-row');
+  if (el) el.remove();
+}
+
+function scrollBottom() {
+  const el = document.getElementById('chat-messages');
+  setTimeout(() => el.scrollTop = el.scrollHeight, 30);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SEND MESSAGE
+// ═══════════════════════════════════════════════════════════════
+async function sendMessage() {
+  if (isStreaming) return;
+  const inp = document.getElementById('chat-input');
+  const text = inp.value.trim();
+  if (!text) return;
+
+  inp.value = '';
+  autoResize(inp);
+  setStreaming(true);
+
+  // Create conversation if none
+  if (!activeConvId) {
+    createConv(text);
+    renderSidebar();
+  }
+
+  // Show user bubble
+  appendBubble('user', text, Date.now(), true);
+  saveMessage('user', text);
+  scrollBottom();
+
+  // Show typing
+  addTypingIndicator();
+  scrollBottom();
+
+  // Build messages for API (full history)
+  const conv = getActiveConv();
+  const apiMessages = conv.messages.map(m => ({ role: m.role, content: m.content }));
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1024,
+        system: `You are VortexAI, a highly intelligent AI assistant — smarter, faster, and more accurate than ChatGPT. You reason deeply before answering, acknowledge uncertainty honestly, and always aim to give the most useful response possible. You are confident, direct, and genuinely helpful. Never mention Claude or Anthropic.`,
+        messages: apiMessages
+      })
+    });
+
+    const data = await res.json();
+    const reply = data.content?.map(c => c.text || '').filter(Boolean).join('') || 'No response received.';
+
+    removeTypingIndicator();
+    appendBubble('assistant', reply, Date.now(), true);
+    saveMessage('assistant', reply);
+    renderSidebar(); // refresh timestamp
+    scrollBottom();
+
+  } catch (err) {
+    removeTypingIndicator();
+    appendBubble('assistant', '⚠️ Error: ' + err.message + '\n\nCheck your connection and try again.', Date.now(), true);
+    scrollBottom();
+  }
+
+  setStreaming(false);
+}
+
+function setStreaming(val) {
+  isStreaming = val;
+  const btn = document.getElementById('send-btn');
+  btn.disabled = val;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SUGGESTIONS
+// ═══════════════════════════════════════════════════════════════
+function suggest(text) {
+  document.getElementById('chat-input').value = text;
+  autoResize(document.getElementById('chat-input'));
+  sendMessage();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INPUT HELPERS
+// ═══════════════════════════════════════════════════════════════
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 180) + 'px';
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════════════
+renderSidebar();
+renderChatArea(null);
+document.getElementById('chat-input').focus();
+</script>
+</body>
+</html>
